@@ -1,0 +1,385 @@
+# Fixed Upload Template with Better Error Handling
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Data - Airbnb Analysis</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .upload-area {
+            border: 2px dashed #007bff;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+            transition: all 0.3s ease;
+        }
+        .upload-area:hover {
+            border-color: #0056b3;
+            background-color: #f8f9fa;
+        }
+        .file-info {
+            background-color: #e9ecef;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/"><i class="fas fa-home"></i> Airbnb Analysis</a>
+            <a href="/" class="btn btn-outline-light">Back to Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card">
+                    <div class="card-header">
+                        <h4><i class="fas fa-upload"></i> Upload Airbnb Dataset</h4>
+                        <p class="mb-0 text-muted">Upload your Airbnb dataset to begin analysis</p>
+                    </div>
+                    <div class="card-body">
+                        
+                        <!-- File Upload Form -->
+                        <form id="upload-form" enctype="multipart/form-data" method="post">
+                            <div class="upload-area" id="upload-area">
+                                <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
+                                <h5>Drop your file here or click to browse</h5>
+                                <p class="text-muted">Supported formats: CSV, Excel (.xlsx)</p>
+                                <input type="file" class="form-control" id="file-input" name="file" 
+                                       accept=".csv,.xlsx,.xls" required style="display: none;">
+                                <button type="button" class="btn btn-outline-primary" id="browse-btn">
+                                    <i class="fas fa-folder-open"></i> Browse Files
+                                </button>
+                            </div>
+                            
+                            <!-- File Information Display -->
+                            <div id="file-info" class="file-info" style="display: none;">
+                                <div class="row align-items-center">
+                                    <div class="col-md-8">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-file-excel text-success me-2"></i>
+                                            <div>
+                                                <strong id="file-name">No file selected</strong>
+                                                <br>
+                                                <small class="text-muted" id="file-size">Size: 0 MB</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4 text-end">
+                                        <button type="button" class="btn btn-sm btn-outline-danger" id="remove-file">
+                                            <i class="fas fa-times"></i> Remove
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Upload Button -->
+                            <div class="text-center mt-3">
+                                <button type="submit" class="btn btn-primary btn-lg" id="upload-btn" disabled>
+                                    <i class="fas fa-upload"></i> Upload Dataset
+                                </button>
+                            </div>
+                        </form>
+                        
+                        <!-- Progress Bar -->
+                        <div id="upload-progress" class="mt-4" style="display: none;">
+                            <div class="d-flex justify-content-between mb-2">
+                                <small>Uploading...</small>
+                                <small id="progress-text">0%</small>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                     role="progressbar" id="progress-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Upload Result -->
+                        <div id="upload-result" class="mt-4"></div>
+                        
+                        <!-- Upload Instructions -->
+                        <div class="mt-4">
+                            <h6><i class="fas fa-info-circle"></i> Upload Instructions:</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success"></i> Make sure your file is in CSV or Excel format</li>
+                                <li><i class="fas fa-check text-success"></i> Maximum file size: 100MB</li>
+                                <li><i class="fas fa-check text-success"></i> File should contain Airbnb listing data</li>
+                                <li><i class="fas fa-check text-success"></i> Ensure stable internet connection for large files</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Get DOM elements
+        const uploadArea = document.getElementById('upload-area');
+        const fileInput = document.getElementById('file-input');
+        const browseBtn = document.getElementById('browse-btn');
+        const uploadBtn = document.getElementById('upload-btn');
+        const fileInfo = document.getElementById('file-info');
+        const fileName = document.getElementById('file-name');
+        const fileSize = document.getElementById('file-size');
+        const removeFileBtn = document.getElementById('remove-file');
+        const uploadForm = document.getElementById('upload-form');
+        const uploadProgress = document.getElementById('upload-progress');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const uploadResult = document.getElementById('upload-result');
+
+        // File input validation
+        const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB in bytes
+        const ALLOWED_EXTENSIONS = ['.csv', '.xlsx', '.xls'];
+
+        // Browse button click
+        browseBtn.addEventListener('click', function() {
+            fileInput.click();
+        });
+
+        // Upload area click
+        uploadArea.addEventListener('click', function(e) {
+            if (e.target === uploadArea || e.target.closest('.upload-area')) {
+                fileInput.click();
+            }
+        });
+
+        // Drag and drop functionality
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#0056b3';
+            uploadArea.style.backgroundColor = '#f8f9fa';
+        });
+
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#007bff';
+            uploadArea.style.backgroundColor = 'transparent';
+        });
+
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#007bff';
+            uploadArea.style.backgroundColor = 'transparent';
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileSelection(files[0]);
+            }
+        });
+
+        // File input change
+        fileInput.addEventListener('change', function(e) {
+            if (e.target.files.length > 0) {
+                handleFileSelection(e.target.files[0]);
+            }
+        });
+
+        // Handle file selection
+        function handleFileSelection(file) {
+            console.log('File selected:', file.name, 'Size:', file.size, 'bytes');
+            
+            // Validate file
+            if (!validateFile(file)) {
+                return;
+            }
+            
+            // Display file info
+            displayFileInfo(file);
+            
+            // Enable upload button
+            uploadBtn.disabled = false;
+        }
+
+        // Validate file
+        function validateFile(file) {
+            // Check file size
+            if (file.size > MAX_FILE_SIZE) {
+                showAlert('danger', `File too large! Maximum size is ${MAX_FILE_SIZE / (1024*1024)}MB. Your file is ${(file.size / (1024*1024)).toFixed(2)}MB.`);
+                return false;
+            }
+            
+            // Check file extension
+            const fileExtension = '.' + file.name.split('.').pop().toLowerCase();
+            if (!ALLOWED_EXTENSIONS.includes(fileExtension)) {
+                showAlert('danger', `Invalid file format! Supported formats: ${ALLOWED_EXTENSIONS.join(', ')}`);
+                return false;
+            }
+            
+            // Check if file is actually selected
+            if (file.size === 0) {
+                showAlert('danger', 'Selected file appears to be empty!');
+                return false;
+            }
+            
+            return true;
+        }
+
+        // Display file information
+        function displayFileInfo(file) {
+            fileName.textContent = file.name;
+            fileSize.textContent = `Size: ${(file.size / (1024*1024)).toFixed(2)} MB`;
+            fileInfo.style.display = 'block';
+        }
+
+        // Remove file
+        removeFileBtn.addEventListener('click', function() {
+            fileInput.value = '';
+            fileInfo.style.display = 'none';
+            uploadBtn.disabled = true;
+            clearResults();
+        });
+
+        // Form submission
+        uploadForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Check if file is selected
+            if (!fileInput.files || fileInput.files.length === 0) {
+                showAlert('danger', 'Please select a file first!');
+                return;
+            }
+            
+            const file = fileInput.files[0];
+            console.log('Uploading file:', file.name, 'Size:', file.size);
+            
+            // Validate again before upload
+            if (!validateFile(file)) {
+                return;
+            }
+            
+            uploadFile(file);
+        });
+
+        // Upload file function
+        async function uploadFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            // Show progress
+            showProgress();
+            uploadBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                console.log('Upload response status:', response.status);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                console.log('Upload result:', result);
+                
+                hideProgress();
+                
+                if (result.success) {
+                    showAlert('success', `✅ ${result.message}`);
+                    
+                    // Add continue button
+                    setTimeout(() => {
+                        const continueBtn = `
+                            <div class="text-center mt-3">
+                                <a href="/" class="btn btn-success btn-lg">
+                                    <i class="fas fa-arrow-right"></i> Continue to Analysis
+                                </a>
+                            </div>
+                        `;
+                        document.getElementById('upload-result').innerHTML += continueBtn;
+                    }, 1000);
+                    
+                } else {
+                    showAlert('danger', `❌ Upload failed: ${result.error}`);
+                    uploadBtn.disabled = false;
+                }
+                
+            } catch (error) {
+                console.error('Upload error:', error);
+                hideProgress();
+                uploadBtn.disabled = false;
+                showAlert('danger', `❌ Upload failed: ${error.message}. Please check your connection and try again.`);
+            }
+        }
+
+        // Show progress
+        function showProgress() {
+            uploadProgress.style.display = 'block';
+            
+            // Simulate progress for user feedback
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress > 90) progress = 90;
+                
+                progressBar.style.width = progress + '%';
+                progressText.textContent = Math.round(progress) + '%';
+            }, 200);
+            
+            // Store interval ID to clear it later
+            uploadProgress.dataset.interval = progressInterval;
+        }
+
+        // Hide progress
+        function hideProgress() {
+            const intervalId = uploadProgress.dataset.interval;
+            if (intervalId) {
+                clearInterval(intervalId);
+            }
+            
+            progressBar.style.width = '100%';
+            progressText.textContent = '100%';
+            
+            setTimeout(() => {
+                uploadProgress.style.display = 'none';
+                progressBar.style.width = '0%';
+                progressText.textContent = '0%';
+            }, 1000);
+        }
+
+        // Show alert
+        function showAlert(type, message) {
+            const alertDiv = `
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            uploadResult.innerHTML = alertDiv;
+            
+            // Auto-remove success alerts after 5 seconds
+            if (type === 'success') {
+                setTimeout(() => {
+                    const alert = uploadResult.querySelector('.alert');
+                    if (alert) {
+                        alert.remove();
+                    }
+                }, 5000);
+            }
+        }
+
+        // Clear results
+        function clearResults() {
+            uploadResult.innerHTML = '';
+        }
+
+        // Initialize
+        console.log('Upload page initialized');
+        console.log('Max file size:', MAX_FILE_SIZE / (1024*1024), 'MB');
+        console.log('Allowed extensions:', ALLOWED_EXTENSIONS);
+    </script>
+</body>
+</html>

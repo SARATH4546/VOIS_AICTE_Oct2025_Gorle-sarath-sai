@@ -1,0 +1,161 @@
+{
+  "property_types": {
+    "counts": {
+      "Entire home/apt": 51399,
+      "Private room": 44714,
+      "Shared room": 2147,
+      "Hotel room": 113
+    },
+    "percentages": {
+      "Entire home/apt": 52.25,
+      "Private room": 45.45,
+      "Shared room": 2.18,
+      "Hotel room": 0.11
+    }
+  },
+  "neighbourhood_listings": {
+    "Manhattan": 41796,
+    "Brooklyn": 40127,
+    "Queens": 12881,
+    "Bronx": 2645,
+    "Staten Island": 924
+  },
+  "neighbourhood_prices": {
+    "mean": {
+      "Queens": 629.81,
+      "Bronx": 628.18,
+      "Brooklyn": 626.51,
+      "Staten Island": 624.72,
+      "Manhattan": 623.55
+    },
+    "median": {
+      "Queens": 628.0,
+      "Bronx": 636.0,
+      "Brooklyn": 626.0,
+      "Staten Island": 627.5,
+      "Manhattan": 624.0
+    },
+    "std": {
+      "Queens": 333.94,
+      "Bronx": 323.8,
+      "Brooklyn": 332.0,
+      "Staten Island": 324.97,
+      "Manhattan": 331.31
+    },
+    "min": {
+      "Queens": 50.0,
+      "Bronx": 50.0,
+      "Brooklyn": 50.0,
+      "Staten Island": 50.0,
+      "Manhattan": 50.0
+    },
+    "max": {
+      "Queens": 1200.0,
+      "Bronx": 1200.0,
+      "Brooklyn": 1200.0,
+      "Staten Island": 1200.0,
+      "Manhattan": 1200.0
+    },
+    "count": {
+      "Queens": 12881,
+      "Bronx": 2645,
+      "Brooklyn": 40127,
+      "Staten Island": 924,
+      "Manhattan": 41796
+    }
+  },
+  "construction_price": {
+    "decade_stats": {
+      "mean": {
+        "2000.0": 628.32,
+        "2010.0": 623.59,
+        "2020.0": 626.93
+      },
+      "median": {
+        "2000.0": 631.0,
+        "2010.0": 620.0,
+        "2020.0": 628.5
+      },
+      "count": {
+        "2000.0": 34528,
+        "2010.0": 48955,
+        "2020.0": 14714
+      }
+    },
+    "correlation": -0.004623746634690418
+  },
+  "top_hosts": [
+    {
+      "host name": "Blueground",
+      "calculated host listings count": 332.0,
+      "neighbourhood group": "Manhattan"
+    },
+    {
+      "host name": "Blueground",
+      "calculated host listings count": 332.0,
+      "neighbourhood group": "Manhattan"
+    },
+    {
+      "host name": "Blueground",
+      "calculated host listings count": 332.0,
+      "neighbourhood group": "Manhattan"
+    },
+    {
+      "host name": "Blueground",
+      "calculated host listings count": 332.0,
+      "neighbourhood group": "Manhattan"
+    },
+    {
+      "host name": "Blueground",
+      "calculated host listings count": 332.0,
+      "neighbourhood group": "Manhattan"
+    },
+    {
+      "host name": "Blueground",
+      "calculated host listings count": 332.0,
+      "neighbourhood group": "Manhattan"
+    },
+    {
+      "host name": "Blueground",
+      "calculated host listings count": 332.0,
+      "neighbourhood group": "Manhattan"
+    },
+    {
+      "host name": "Blueground",
+      "calculated host listings count": 332.0,
+      "neighbourhood group": "Manhattan"
+    },
+    {
+      "host name": "Blueground",
+      "calculated host listings count": 332.0,
+      "neighbourhood group": "Manhattan"
+    },
+    {
+      "host name": "Blueground",
+      "calculated host listings count": 332.0,
+      "neighbourhood group": "Manhattan"
+    }
+  ],
+  "identity_verification": {
+    "mean": {
+      "unconfirmed": 3.282,
+      "verified": 3.293
+    },
+    "median": {
+      "unconfirmed": 3.0,
+      "verified": 3.0
+    },
+    "std": {
+      "unconfirmed": 1.28,
+      "verified": 1.278
+    },
+    "count": {
+      "unconfirmed": 48926,
+      "verified": 48894
+    }
+  },
+  "price_service_correlation": {
+    "correlation": 0.9999908735170159,
+    "strength": "VERY STRONG",
+    "direction": "POSITIVE",
+    "range_analysis": {

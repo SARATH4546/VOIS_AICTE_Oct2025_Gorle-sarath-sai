@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airbnb Data Analysis Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4rem 0;
+            margin-bottom: 2rem;
+        }
+        .card {
+            transition: transform 0.2s;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .card:hover {
+            transform: translateY(-2px);
+        }
+        .step-card {
+            min-height: 200px;
+        }
+        .status-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+        .progress-container {
+            margin: 2rem 0;
+        }
+        .btn-analysis {
+            width: 100%;
+            margin: 0.5rem 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-home"></i> Airbnb Analysis
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/upload">Upload Data</a>
+                <a class="nav-link" href="/charts">View Charts</a>
+                <button class="btn btn-outline-light btn-sm" onclick="resetAnalysis()">Reset</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4"><i class="fas fa-chart-line"></i> Airbnb Data Analysis</h1>
+            <p class="lead">Comprehensive analysis of Airbnb booking patterns, pricing strategies, and market insights</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Progress Indicator -->
+        <div class="progress-container">
+            <h4>Analysis Progress</h4>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-upload" id="upload-icon"></i>
+                        <span class="ms-2">Data Upload</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-broom" id="clean-icon"></i>
+                        <span class="ms-2">Data Cleaning</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-search" id="eda-icon"></i>
+                        <span class="ms-2">EDA Analysis</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-chart-bar" id="viz-icon"></i>
+                        <span class="ms-2">Visualizations</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Analysis Steps -->
+        <div class="row">
+            <!-- Step 1: Data Upload -->
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="card step-card position-relative">
+                    <div class="card-body">
+                        <span class="badge bg-secondary status-badge" id="upload-status">Pending</span>
+                        <h5 class="card-title">
+                            <i class="fas fa-upload text-primary"></i> Step 1: Upload Data
+                        </h5>
+                        <p class="card-text">Upload your Airbnb dataset (CSV or Excel format)</p>
+                        <a href="/upload" class="btn btn-primary btn-analysis">Upload File</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Data Cleaning -->
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="card step-card position-relative">
+                    <div class="card-body">
+                        <span class="badge bg-secondary status-badge" id="clean-status">Pending</span>
+                        <h5 class="card-title">
+                            <i class="fas fa-broom text-success"></i> Step 2: Clean Data
+                        </h5>
+                        <p class="card-text">Remove duplicates, handle missing values, and correct data types</p>
+                        <button class="btn btn-success btn-analysis" onclick="cleanData()" id="clean-btn" disabled>
+                            Clean Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 3: EDA Analysis -->
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="card step-card position-relative">
+                    <div class="card-body">
+                        <span class="badge bg-secondary status-badge" id="eda-status">Pending</span>
+                        <h5 class="card-title">
+                            <i class="fas fa-search text-info"></i> Step 3: EDA
+                        </h5>
+                        <p class="card-text">Explore data patterns, answer key business questions</p>
+                        <button class="btn btn-info btn-analysis" onclick="runEDA()" id="eda-btn" disabled>
+                            Run Analysis
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4: Visualizations -->
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="card step-card position-relative">
+                    <div class="card-body">
+                        <span class="badge bg-secondary status-badge" id="viz-status">Pending</span>
+                        <h5 class="card-title">
+                            <i class="fas fa-chart-bar text-warning"></i> Step 4: Visualize
+                        </h5>
+                        <p class="card-text">Create interactive charts and comprehensive dashboard</p>
+                        <button class="btn btn-warning btn-analysis" onclick="createVisualizations()" id="viz-btn" disabled>
+                            Create Charts
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-results"></i> Analysis Results</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="results-content">
+                            <p class="text-muted">No results available yet. Please upload data and run the analysis.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Downloads Section -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-download"></i> Downloads</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <button class="btn btn-outline-primary btn-sm" onclick="downloadFile('cleaned_data')" disabled id="download-data">
+                                    <i class="fas fa-download"></i> Cleaned Data
+                                </button>
+                            </div>
+                            <div class="col-md-4">
+                                <button class="btn btn-outline-info btn-sm" onclick="downloadFile('eda_results')" disabled id="download-results">
+                                    <i class="fas fa-download"></i> EDA Results
+                                </button>
+                            </div>
+                            <div class="col-md-4">
+                                <a href="/charts" class="btn btn-outline-warning btn-sm" id="view-charts" style="display:none;">
+                                    <i class="fas fa-eye"></i> View Charts
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-light py-4 mt-5">
+        <div class="container text-center">
+            <p>&copy; 2024 Airbnb Data Analysis Project. Built with Flask, Python, and Bootstrap.</p>
+        </div>
+    </footer>
+
+    <!-- Loading Modal -->
+    <div class="modal fade" id="loadingModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-3" id="loading-text">Processing...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global variables
+        let loadingModal;
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+            updateStatus();
+        });
+
+        // Update status from server
+        async function updateStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const status = await response.json();
+                
+                // Update UI based on status
+                updateUIState(status);
+            } catch (error) {
+                console.error('Error updating status:', error);
+            }
+        }
+
+        // Update UI state based on server status
+        function updateUIState(status) {
+            // Upload status
+            if (status.data_loaded) {
+                updateStepStatus('upload', 'Complete', 'success');
+                enableButton('clean-btn');
+            }
+            
+            // Clean status
+            if (status.data_cleaned) {
+                updateStepStatus('clean', 'Complete', 'success');
+                enableButton('eda-btn');
+                enableButton('download-data');
+            }
+            
+            // EDA status
+            if (status.analysis_complete) {
+                updateStepStatus('eda', 'Complete', 'success');
+                enableButton('viz-btn');
+                enableButton('download-results');
+                displayResults(status.results);
+            }
+            
+            // Visualization status
+            if (status.visualizations_created) {
+                updateStepStatus('viz', 'Complete', 'success');
+                document.getElementById('view-charts').style.display = 'inline-block';
+            }
+        }
+
+        // Update step status
+        function updateStepStatus(step, text, type) {
+            const statusBadge = document.getElementById(`${step}-status`);
+            const icon = document.getElementById(`${step}-icon`);
+            
+            statusBadge.textContent = text;
+            statusBadge.className = `badge bg-${type} status-badge`;
+            
+            if (type === 'success') {
+                icon.className = `fas fa-check-circle text-${type}`;
+            }
+        }
+
+        // Enable button
+        function enableButton(buttonId) {
+            const button = document.getElementById(buttonId);
+            if (button) {
+                button.disabled = false;
+            }
+        }
+
+        // Show loading modal
+        function showLoading(text = 'Processing...') {
+            document.getElementById('loading-text').textContent = text;
+            loadingModal.show();
+        }
+
+        // Hide loading modal
+        function hideLoading() {
+            loadingModal.hide();
+        }
+
+        // Clean data
+        async function cleanData() {
+            showLoading('Cleaning data... This may take a few minutes.');
+            updateStepStatus('clean', 'In Progress', 'warning');
+            
+            try {
+                const response = await fetch('/api/analyze/clean', {method: 'POST'});
+                const result = await response.json();
+                
+                if (result.success) {
+                    updateStepStatus('clean', 'Complete', 'success');
+                    enableButton('eda-btn');
+                    enableButton('download-data');
+                    showAlert('success', result.message);
+                } else {
+                    updateStepStatus('clean', 'Failed', 'danger');
+                    showAlert('danger', result.error);
+                }
+            } catch (error) {
+                updateStepStatus('clean', 'Failed', 'danger');
+                showAlert('danger', 'Network error occurred');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Run EDA
+        async function runEDA() {
+            showLoading('Running exploratory data analysis...');
+            updateStepStatus('eda', 'In Progress', 'warning');
+            
+            try {
+                const response = await fetch('/api/analyze/eda', {method: 'POST'});
+                const result = await response.json();
+                
+                if (result.success) {
+                    updateStepStatus('eda', 'Complete', 'success');
+                    enableButton('viz-btn');
+                    enableButton('download-results');
+                    showAlert('success', result.message);
+                    displayResults(result.summary);
+                } else {
+                    updateStepStatus('eda', 'Failed', 'danger');
+                    showAlert('danger', result.error);
+                }
+            } catch (error) {
+                updateStepStatus('eda', 'Failed', 'danger');
+                showAlert('danger', 'Network error occurred');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Create visualizations
+        async function createVisualizations() {
+            showLoading('Creating visualizations...');
+            updateStepStatus('viz', 'In Progress', 'warning');
+            
+            try {
+                const response = await fetch('/api/analyze/visualize', {method: 'POST'});
+                const result = await response.json();
+                
+                if (result.success) {
+                    updateStepStatus('viz', 'Complete', 'success');
+                    document.getElementById('view-charts').style.display = 'inline-block';
+                    showAlert('success', result.message);
+                } else {
+                    updateStepStatus('viz', 'Failed', 'danger');
+                    showAlert('danger', result.error);
+                }
+            } catch (error) {
+                updateStepStatus('viz', 'Failed', 'danger');
+                showAlert('danger', 'Network error occurred');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Download file
+        function downloadFile(fileType) {
+            window.location.href = `/download/${fileType}`;
+        }
+
+        // Reset analysis
+        async function resetAnalysis() {
+            if (confirm('Are you sure you want to reset all analysis progress?')) {
+                try {
+                    const response = await fetch('/reset', {method: 'POST'});
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        location.reload();
+                    } else {
+                        showAlert('danger', 'Failed to reset analysis');
+                    }
+                } catch (error) {
+                    showAlert('danger', 'Network error occurred');
+                }
+            }
+        }
+
+        // Display results
+        function displayResults(results) {
+            const container = document.getElementById('results-content');
+            
+            if (results && Object.keys(results).length > 0) {
+                let html = '<div class="row">';
+                
+                if (results.total_records) {
+                    html += `<div class="col-md-3"><div class="text-center"><h4>${results.total_records.toLocaleString()}</h4><small>Total Records</small></div></div>`;
+                }
+                
+                if (results.analyses_completed) {
+                    html += `<div class="col-md-3"><div class="text-center"><h4>${results.analyses_completed}</h4><small>Analyses Completed</small></div></div>`;
+                }
+                
+                if (results.charts_created) {
+                    html += `<div class="col-md-3"><div class="text-center"><h4>${results.charts_created}</h4><small>Charts Created</small></div></div>`;
+                }
+                
+                html += '</div>';
+                
+                if (results.key_findings && results.key_findings.length > 0) {
+                    html += '<div class="mt-3"><h6>Key Findings:</h6><ul>';
+                    results.key_findings.forEach(finding => {
+                        html += `<li>${finding}</li>`;
+                    });
+                    html += '</ul></div>';
+                }
+                
+                container.innerHTML = html;
+            }
+        }
+
+        // Show alert
+        function showAlert(type, message) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.insertBefore(alertDiv, document.body.firstChild);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // Refresh status every 30 seconds
+        setInterval(updateStatus, 30000);
+    </script>
+</body>
+</html>
